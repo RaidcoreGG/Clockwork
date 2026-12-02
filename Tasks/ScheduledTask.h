@@ -25,6 +25,7 @@ namespace Raidcore::Clockwork
 		public:
 		///----------------------------------------------------------------------------------------------------
 		/// ctor
+		/// 	An interval of zero runs the task once at aFirstExecution.
 		///----------------------------------------------------------------------------------------------------
 		ScheduledTask(
 			std::chrono::milliseconds aInterval,
@@ -43,6 +44,15 @@ namespace Raidcore::Clockwork
 		std::chrono::steady_clock::time_point GetNextExecution() const
 		{
 			return this->NextExecution;
+		}
+
+		///----------------------------------------------------------------------------------------------------
+		/// IsOneShot:
+		/// 	Returns true if the task runs only once.
+		///----------------------------------------------------------------------------------------------------
+		bool IsOneShot() const
+		{
+			return this->Interval.count() == 0;
 		}
 
 		private:

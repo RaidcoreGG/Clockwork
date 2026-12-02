@@ -87,7 +87,8 @@ namespace Raidcore::Clockwork
 		{
 			std::lock_guard<std::mutex> lock(pool->SchedulerMutex);
 
-			if (pool->ScheduledTasks.size() == 0)
+			/* The queue can run empty (one-shot or cancelled tasks), the thread still runs then. */
+			if (!pool->SchedulerThread.joinable())
 			{
 				/* Start scheduler thread. */
 				pool->SchedulerThread = std::thread([this, pool, aPool]()
@@ -266,9 +267,12 @@ namespace Raidcore::Clockwork
 				/* If the task isn't cancelled, reschedule and execute it. */
 				if (!task->IsCancelled.load())
 				{
-					/* Reschedule for next execution. */
-					task->Reschedule();
-					aPool->ScheduledTasks.push(task);
+					/* Reschedule for next execution, unless it runs only once. */
+					if (!task->IsOneShot())
+					{
+						task->Reschedule();
+						aPool->ScheduledTasks.push(task);
+					}
 
 					/* Push to worker queue. */
 					{

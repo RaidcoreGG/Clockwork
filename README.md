@@ -248,11 +248,42 @@ auto task = Context::Schedule(
 
 ---
 
+### Delayed One-Shot Tasks
+
+`Delay` runs an action once after the delay, without blocking a worker while it waits. A scheduled task with an interval of zero runs once.
+
+```cpp
+static std::shared_ptr<ScheduledTask> Delay(
+	uint32_t aPool,
+	std::chrono::milliseconds aDelay,
+	Action<void> aAction
+);
+
+static std::shared_ptr<ScheduledTask> Delay(
+	std::chrono::milliseconds aDelay,
+	Action<void> aAction
+);
+```
+
+```cpp
+auto task = Clockwork::Delay(
+	std::chrono::milliseconds(250),
+	[]()
+	{
+		ReleaseKey();
+	}
+);
+```
+
+---
+
 ### Cancelling a Scheduled Task
 
 ```cpp
 task->Cancel();
 ```
+
+Cancelling a delayed task before it is due prevents it from running.
 
 ---
 

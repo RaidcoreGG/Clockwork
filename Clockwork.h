@@ -219,4 +219,29 @@ namespace Raidcore::Clockwork
 	{
 		return Raidcore::Clockwork::Schedule(0, aInterval, aAction, aFirstExecution);
 	}
+
+	///----------------------------------------------------------------------------------------------------
+	/// Delay:
+	/// 	Runs an action once after the delay and returns a Task object associated with it.
+	///----------------------------------------------------------------------------------------------------
+	static std::shared_ptr<ScheduledTask> Delay(
+		uint32_t                  aPool,
+		std::chrono::milliseconds aDelay,
+		Action<void>              aAction
+	)
+	{
+		return Raidcore::Clockwork::Schedule(aPool, std::chrono::milliseconds(0), aAction, std::chrono::steady_clock::now() + aDelay);
+	}
+
+	///----------------------------------------------------------------------------------------------------
+	/// Delay:
+	/// 	Runs an action once after the delay and returns a Task object associated with it.
+	///----------------------------------------------------------------------------------------------------
+	static std::shared_ptr<ScheduledTask> Delay(
+		std::chrono::milliseconds aDelay,
+		Action<void>              aAction
+	)
+	{
+		return Raidcore::Clockwork::Delay(0, aDelay, aAction);
+	}
 }
